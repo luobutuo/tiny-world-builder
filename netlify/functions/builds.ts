@@ -40,7 +40,7 @@ export default async (req: Request) => {
   try {
     if (req.method === 'OPTIONS') return corsResponse(origin);
 
-    const auth0Id = await getAuthUserId();
+    const auth0Id = await getAuthUserId(req);
     if (!auth0Id) return unauthorized();
 
     const db = requireSql();

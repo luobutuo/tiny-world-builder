@@ -8550,10 +8550,12 @@
 
     async function apiCall(path, method, body) {
       try {
-        const opts = {
-          method,
-          headers: { 'Content-Type': 'application/json' },
-        };
+        const headers = { 'Content-Type': 'application/json' };
+        // Mobile browsers (iOS Safari ITP especially) drop the nf_jwt cookie,
+        // so identity must travel as a Bearer header instead of relying on cookies.
+        const token = await getAccessToken();
+        if (token) headers['Authorization'] = 'Bearer ' + token;
+        const opts = { method, headers, credentials: 'same-origin' };
         if (body) opts.body = JSON.stringify(body);
         const r = await fetch(path, opts);
         const text = await r.text();
